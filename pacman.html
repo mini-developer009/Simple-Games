@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+      <link href="assets/img/1000002112-Picsart-BackgroundRemover.jpg" rel="icon">
+  <meta charset="UTF-8">
+  <title>Pac-Man Mini</title>
+  <style>
+    body { margin:0; display:flex; justify-content:center; align-items:center; height:100vh; background:black; }
+    canvas { background:black; }
+  </style>
+</head>
+<body>
+<canvas id="pacman" width="400" height="400"></canvas>
+<script>
+  const c=document.getElementById("pacman"),ctx=c.getContext("2d");
+  let x=200,y=200,dx=2,dy=0;
+  let dots=[]; for(let i=20;i<400;i+=40){ for(let j=20;j<400;j+=40){ dots.push({x:i,y:j}); }}
+  function draw(){
+    ctx.fillStyle="black";ctx.fillRect(0,0,400,400);
+    ctx.fillStyle="yellow";ctx.beginPath();ctx.arc(x,y,15,0.2*Math.PI,1.8*Math.PI);ctx.lineTo(x,y);ctx.fill();
+    ctx.fillStyle="white";dots.forEach((d,i)=>{ ctx.beginPath();ctx.arc(d.x,d.y,4,0,2*Math.PI);ctx.fill(); 
+      if(Math.hypot(d.x-x,d.y-y)<15) dots.splice(i,1); });
+    x+=dx;y+=dy;
+    requestAnimationFrame(draw);
+  }
+  document.addEventListener("keydown",e=>{
+    if(e.key==="ArrowUp"){dx=0;dy=-2;}
+    if(e.key==="ArrowDown"){dx=0;dy=2;}
+    if(e.key==="ArrowLeft"){dx=-2;dy=0;}
+    if(e.key==="ArrowRight"){dx=2;dy=0;}
+  });
+  draw();
+</script>
+</body>
+</html>

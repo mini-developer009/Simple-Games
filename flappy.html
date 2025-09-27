@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+      <link href="assets/img/1000002112-Picsart-BackgroundRemover.jpg" rel="icon">
+  <meta charset="UTF-8">
+  <title>Flappy Bird</title>
+  <style>
+    body { margin:0; display:flex; justify-content:center; align-items:center; height:100vh; background:#70c5ce; }
+    canvas { background:#70c5ce; }
+  </style>
+</head>
+<body>
+<canvas id="flappy" width="400" height="512"></canvas>
+<script>
+  const canvas=document.getElementById("flappy"),ctx=canvas.getContext("2d");
+  let birdY=200, birdV=0, gravity=0.5, pipes=[],score=0,gameOver=false;
+
+  function flap(){ birdV=-8; }
+  function update(){
+    ctx.fillStyle="#70c5ce"; ctx.fillRect(0,0,400,512);
+    birdY+=birdV; birdV+=gravity; ctx.fillStyle="yellow"; ctx.fillRect(50,birdY,20,20);
+    if(Math.random()<0.02){ let h=Math.floor(Math.random()*200)+50; pipes.push({x:400,top:h}); }
+    pipes.forEach((p,i)=>{
+      p.x-=3; ctx.fillStyle="green"; ctx.fillRect(p.x,0,40,p.top); ctx.fillRect(p.x,p.top+120,40,512);
+      if(p.x+40<0) {pipes.splice(i,1); score++; }
+      if(50< p.x+40 && 70>p.x && (birdY< p.top || birdY+20>p.top+120)) gameOver=true;
+    });
+    ctx.fillStyle="black"; ctx.fillText("Score: "+score,10,20);
+    if(birdY>512 || birdY<0) gameOver=true;
+    if(!gameOver) requestAnimationFrame(update); else ctx.fillText("GAME OVER",150,256);
+  }
+  document.addEventListener("keydown",flap);
+  update();
+</script>
+</body>
+</html>

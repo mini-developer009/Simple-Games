@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Typing Test</title>
+  <style>
+    body { background:#0d1117; color:white; display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; font-family:sans-serif; }
+    #word { font-size:32px; margin:20px; }
+    input { padding:10px; font-size:18px; width:300px; }
+  </style>
+</head>
+<body>
+<h1>Typing Speed Test</h1>
+<div id="word"></div>
+<input id="input" placeholder="Type here..." autocomplete="off">
+<p id="result"></p>
+<script>
+const words=["developer","javascript","keyboard","arcade","mini","coding","tetris","snake","flappy","pacman"];
+let score=0, time=30;
+const wordEl=document.getElementById("word"); const input=document.getElementById("input"); const result=document.getElementById("result");
+function newWord(){ wordEl.textContent=words[Math.floor(Math.random()*words.length)]; }
+newWord();
+input.addEventListener("input",()=>{
+  if(input.value===wordEl.textContent){ score++; input.value=""; newWord(); }
+});
+setInterval(()=>{ if(time>0){ time--; result.textContent=`Time: ${time}s | Score: ${score}`; } else result.textContent=`Game Over! Final Score: ${score}`; },1000);
+</script>
+</body>
+</html>

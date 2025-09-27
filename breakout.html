@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Breakout</title>
+  <style>
+    body { margin:0; background:#000; display:flex; justify-content:center; align-items:center; height:100vh; }
+    canvas { background:#111; display:block; }
+  </style>
+</head>
+<body>
+<canvas id="breakout" width="480" height="320"></canvas>
+<script>
+const canvas = document.getElementById("breakout");
+const ctx = canvas.getContext("2d");
+
+let paddleHeight = 10, paddleWidth = 75, paddleX = (canvas.width-paddleWidth)/2;
+let rightPressed = false, leftPressed = false;
+
+let ballRadius = 8, x = canvas.width/2, y = canvas.height-30, dx = 2, dy = -2;
+
+let brickRowCount = 3, brickColumnCount = 5, brickWidth = 75, brickHeight = 20, brickPadding = 10, brickOffsetTop = 30, brickOffsetLeft = 30;
+let score = 0;
+let bricks = [];
+for(let c=0;c<brickColumnCount;c++){ bricks[c]=[]; for(let r=0;r<brickRowCount;r++){ bricks[c][r]={x:0,y:0,status:1}; } }
+
+document.addEventListener("keydown",e=>{ if(e.key==="Right"||e.key==="ArrowRight") rightPressed=true; else if(e.key==="Left"||e.key==="ArrowLeft") leftPressed=true; });
+document.addEventListener("keyup",e=>{ if(e.key==="Right"||e.key==="ArrowRight") rightPressed=false; else if(e.key==="Left"||e.key==="ArrowLeft") leftPressed=false; });
+
+function collisionDetection(){
+  for(let c=0;c<brickColumnCount;c++){
+    for(let r=0;r<brickRowCount;r++){
+      let b=bricks[c][r];
+      if(b.status){
+        if(x> b.x && x< b.x+brickWidth && y> b.y && y< b.y+brickHeight){
+          dy=-dy; b.status=0; score++;
+          if(score==brickRowCount*brickColumnCount){ alert("YOU WIN!"); document.location.reload(); }
+        }
+      }
+    }
+  }
+}
+
+function drawBall(){ ctx.beginPath(); ctx.arc(x,y,ballRadius,0,Math.PI*2); ctx.fillStyle="white"; ctx.fill(); ctx.closePath(); }
+function drawPaddle(){ ctx.fillStyle="white"; ctx.fillRect(paddleX, canvas.height-paddleHeight, paddleWidth, paddleHeight); }
+function drawBricks(){
+  for(let c=0;c<brickColumnCount;c++){
+    for(let r=0;r<brickRowCount;r++){
+      if(bricks[c][r].status){
+        let brickX=(c*(brickWidth+brickPadding))+brickOffsetLeft;
+        let brickY=(r*(brickHeight+brickPadding))+brickOffsetTop;
+        bricks[c][r].x=brickX; bricks[c][r].y=brickY;
+        ctx.fillStyle="#09f"; ctx.fillRect(brickX,brickY,brickWidth,brickHeight);
+      }
+    }
+  }
+}
+function drawScore(){ ctx.fillStyle="white"; ctx.font="16px Arial"; ctx.fillText("Score: "+score,8,20); }
+
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  drawBricks(); drawBall(); drawPaddle(); drawScore(); collisionDetection();
+  if(x+dx>canvas.width-ballRadius||x+dx<ballRadius) dx=-dx;
+  if(y+dy<ballRadius) dy=-dy;
+  else if(y+dy>canvas.height-ballRadius){
+    if(x>paddleX&&x<paddleX+paddleWidth) dy=-dy;
+    else { alert("GAME OVER"); document.location.reload(); }
+  }
+  if(rightPressed&&paddleX<canvas.width-paddleWidth) paddleX+=5;
+  else if(leftPressed&&paddleX>0) paddleX-=5;
+  x+=dx; y+=dy;
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>

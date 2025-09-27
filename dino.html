@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+      <link href="assets/img/1000002112-Picsart-BackgroundRemover.jpg" rel="icon">
+  <meta charset="UTF-8">
+  <title>Dino Game</title>
+  <style>
+    body { margin:0; background:#fff; display:flex; justify-content:center; align-items:center; height:100vh; }
+    canvas { background:#fafafa; border:2px solid #000; }
+  </style>
+</head>
+<body>
+<canvas id="gameCanvas" width="800" height="200"></canvas>
+<script>
+  const canvas=document.getElementById("gameCanvas"),ctx=canvas.getContext("2d");
+  let dino={x:50,y:150,w:40,h:40,vy:0,jumping:false},gravity=0.8;
+  let obstacles=[],score=0,gameOver=false;
+
+  function jump(){ if(!dino.jumping){ dino.vy=-15; dino.jumping=true; } }
+
+  function update(){
+    ctx.clearRect(0,0,800,200);
+    dino.y+=dino.vy; dino.vy+=gravity;
+    if(dino.y>=150){ dino.y=150; dino.jumping=false; }
+    ctx.fillRect(dino.x,dino.y,dino.w,dino.h);
+    if(Math.random()<0.02) obstacles.push({x:800,y:160,w:20,h:40});
+    obstacles.forEach((o,i)=>{
+      o.x-=5; ctx.fillRect(o.x,o.y,o.w,o.h);
+      if(o.x+dino.w<0) obstacles.splice(i,1);
+      if(dino.x<o.x+o.w && dino.x+dino.w>o.x && dino.y<o.y+o.h && dino.y+dino.h>o.y){ gameOver=true; }
+    });
+    score++; ctx.fillText("Score: "+score,10,20);
+    if(!gameOver) requestAnimationFrame(update); else ctx.fillText("GAME OVER",350,100);
+  }
+  document.addEventListener("keydown",jump);
+  update();
+</script>
+</body>
+</html>

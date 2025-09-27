@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Memory Match</title>
+  <style>
+    body { background:#0d1117; margin:0; display:flex; justify-content:center; align-items:center; height:100vh; color:white; font-family:sans-serif; }
+    .grid { display:grid; grid-template-columns:repeat(4,80px); gap:10px; }
+    .card { width:80px; height:80px; background:#222; display:flex; align-items:center; justify-content:center; font-size:30px; cursor:pointer; border-radius:8px; }
+    .flipped { background:#444; }
+  </style>
+</head>
+<body>
+<div class="grid"></div>
+<script>
+const grid=document.querySelector(".grid");
+const icons=["🍎","🍎","🍌","🍌","🍇","🍇","🍓","🍓"];
+icons.sort(()=>0.5-Math.random());
+let flipped=[], matched=0;
+
+icons.forEach(icon=>{
+  let card=document.createElement("div");
+  card.className="card";
+  card.dataset.icon=icon;
+  card.addEventListener("click",()=>{
+    if(card.classList.contains("flipped")||flipped.length===2) return;
+    card.textContent=icon; card.classList.add("flipped"); flipped.push(card);
+    if(flipped.length===2){
+      if(flipped[0].dataset.icon===flipped[1].dataset.icon){ matched+=2; flipped=[]; if(matched===icons.length) setTimeout(()=>alert("You Win!"),300); }
+      else setTimeout(()=>{ flipped.forEach(c=>{c.textContent="";c.classList.remove("flipped");}); flipped=[]; },700);
+    }
+  });
+  grid.appendChild(card);
+});
+</script>
+</body>
+</html>

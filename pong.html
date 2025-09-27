@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pong</title>
+  <style>
+    body { margin:0; background:#000; display:flex; justify-content:center; align-items:center; height:100vh; }
+    canvas { background:#111; display:block; }
+  </style>
+</head>
+<body>
+<canvas id="pong" width="800" height="500"></canvas>
+<script>
+const canvas = document.getElementById("pong");
+const ctx = canvas.getContext("2d");
+
+// Paddle
+class Paddle {
+  constructor(x) {
+    this.x = x;
+    this.y = canvas.height/2 - 50;
+    this.width = 10;
+    this.height = 100;
+    this.speed = 6;
+    this.dy = 0;
+  }
+  draw() {
+    ctx.fillStyle = "white";
+    ctx.fillRect(this.x, this.y, this.width, this.height);
+  }
+  move() {
+    this.y += this.dy;
+    if (this.y < 0) this.y = 0;
+    if (this.y + this.height > canvas.height) this.y = canvas.height - this.height;
+  }
+}
+
+const leftPaddle = new Paddle(10);
+const rightPaddle = new Paddle(canvas.width-20);
+
+// Ball
+const ball = {
+  x: canvas.width/2,
+  y: canvas.height/2,
+  radius: 8,
+  speed: 5,
+  dx: 5,
+  dy: 5,
+  draw() {
+    ctx.fillStyle = "white";
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.radius, 0, Math.PI*2);
+    ctx.fill();
+  },
+  reset() {
+    this.x = canvas.width/2;
+    this.y = canvas.height/2;
+    this.dx *= -1;
+    this.dy = 5 * (Math.random() > 0.5 ? 1 : -1);
+  }
+};
+
+let leftScore = 0;
+let rightScore = 0;
+
+function drawScore() {
+  ctx.font = "30px Arial";
+  ctx.fillText(leftScore, canvas.width/4, 50);
+  ctx.fillText(rightScore, 3*canvas.width/4, 50);
+}
+
+function update() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  leftPaddle.draw();
+  rightPaddle.draw();
+  leftPaddle.move();
+  rightPaddle.move();
+
+  ball.draw();
+  ball.x += ball.dx;
+  ball.y += ball.dy;
+
+  if (ball.y + ball.radius > canvas.height || ball.y - ball.radius < 0) ball.dy *= -1;
+
+  // Collision with paddles
+  if (ball.x - ball.radius < leftPaddle.x + leftPaddle.width &&
+      ball.y > leftPaddle.y && ball.y < leftPaddle.y + leftPaddle.height) {
+    ball.dx *= -1;
+    ball.x = leftPaddle.x + leftPaddle.width + ball.radius;
+  }
+
+  if (ball.x + ball.radius > rightPaddle.x &&
+      ball.y > rightPaddle.y && ball.y < rightPaddle.y + rightPaddle.height) {
+    ball.dx *= -1;
+    ball.x = rightPaddle.x - ball.radius;
+  }
+
+  // Score
+  if (ball.x - ball.radius < 0) { rightScore++; ball.reset(); }
+  if (ball.x + ball.radius > canvas.width) { leftScore++; ball.reset(); }
+
+  drawScore();
+
+  requestAnimationFrame(update);
+}
+
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowUp") rightPaddle.dy = -rightPaddle.speed;
+  if (e.key === "ArrowDown") rightPaddle.dy = rightPaddle.speed;
+  if (e.key === "w") leftPaddle.dy = -leftPaddle.speed;
+  if (e.key === "s") leftPaddle.dy = leftPaddle.speed;
+});
+
+document.addEventListener("keyup", e => {
+  if (["ArrowUp","ArrowDown"].includes(e.key)) rightPaddle.dy = 0;
+  if (["w","s"].includes(e.key)) leftPaddle.dy = 0;
+});
+
+update();
+</script>
+</body>
+</html>
